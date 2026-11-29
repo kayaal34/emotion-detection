@@ -36,6 +36,12 @@ def make_folders(out_dir):
 
 def prepare(df, out_dir='data'):
     """Save every row of the dataframe as a png in out_dir/<split>/<emotion>/"""
+    missing = {'emotion', 'pixels'} - set(df.columns)
+    if missing:
+        raise ValueError(f"the csv needs the columns 'emotion' and 'pixels' (missing: {', '.join(sorted(missing))})")
+    bad = ~df['emotion'].isin(range(len(EMOTIONS)))
+    if bad.any():
+        raise ValueError(f"row {bad.idxmax()} has an emotion label outside 0-{len(EMOTIONS) - 1}")
     make_folders(out_dir)
     counts = {}
     usages = df['Usage'] if 'Usage' in df.columns else [None] * len(df)

@@ -48,3 +48,15 @@ def test_prepare_saves_images_in_folders(tmp_path):
     assert sorted(os.listdir(tmp_path / "train")) == sorted(EMOTIONS)
     saved = Image.open(tmp_path / "test" / "happy" / "im0.png")
     assert np.asarray(saved).max() == 3
+
+
+def test_prepare_rejects_missing_columns(tmp_path):
+    with pytest.raises(ValueError, match="missing: pixels"):
+        prepare(pd.DataFrame({"emotion": [0]}), str(tmp_path))
+
+
+def test_prepare_rejects_unknown_emotion_label(tmp_path):
+    df = pd.DataFrame({"emotion": [0, 9], "pixels": [pixels(1), pixels(1)]})
+    with pytest.raises(ValueError, match="row 1"):
+        prepare(df, str(tmp_path))
+    assert not os.listdir(tmp_path)
